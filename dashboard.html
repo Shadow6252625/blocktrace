@@ -1,0 +1,882 @@
+<html lang="en" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocktrace — Forensic Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    <style>
+      body { font-family: 'Geist', sans-serif; background-color: #050505; color: #ffffff; }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #262626; border-radius: 3px; }
+
+      /* Reveal Animation */
+      @keyframes reveal {
+          0% { opacity: 0; filter: blur(8px); transform: translateY(20px) scale(0.98); }
+          100% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+      }
+
+      .animate-reveal {
+          animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+
+      .delay-100 { animation-delay: 100ms; }
+      .delay-200 { animation-delay: 200ms; }
+      .delay-300 { animation-delay: 300ms; }
+      .delay-400 { animation-delay: 400ms; }
+      .delay-500 { animation-delay: 500ms; }
+      .delay-600 { animation-delay: 600ms; }
+
+      /* Marquee Animation */
+      @keyframes scroll {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+      }
+
+      .marquee-container {
+          overflow: hidden;
+          white-space: nowrap;
+          mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+      }
+
+      .marquee-content {
+          display: inline-flex;
+          animation: scroll 40s linear infinite;
+      }
+
+      .marquee-content:hover {
+          animation-play-state: paused;
+      }
+
+      /* Chart Bar Reflection Effect */
+      .bar-reflection {
+          mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+      }
+
+      /* Pattern Overlay for Cards */
+      .pattern-grid {
+          background-image: radial-gradient(#38bdf8 1px, transparent 1px);
+          background-size: 24px 24px;
+          opacity: 0.07;
+      }
+
+      .scan-line {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 2px;
+          background: rgba(56, 189, 248, 0.5);
+          box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+          animation: scan 4s linear infinite;
+          z-index: 20;
+      }
+
+      @keyframes scan {
+          0% { top: 0%; opacity: 0; }
+          10% { opacity: 1; }
+          90% { opacity: 1; }
+          100% { top: 100%; opacity: 0; }
+      }
+    </style>
+
+    <script src="https://cdn.unicorn.studio/v1.3.1/unicornStudio.min.js"></script>
+    <link id="all-fonts-link-font-geist" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-geist">.font-geist { font-family: 'Geist', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-roboto" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-roboto">.font-roboto { font-family: 'Roboto', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-montserrat" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-montserrat">.font-montserrat { font-family: 'Montserrat', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-poppins" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-poppins">.font-poppins { font-family: 'Poppins', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-playfair" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&display=swap">
+    <style id="all-fonts-style-font-playfair">.font-playfair { font-family: 'Playfair Display', serif !important; }</style>
+    <link id="all-fonts-link-font-instrument-serif" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-instrument-serif">.font-instrument-serif { font-family: 'Instrument Serif', serif !important; }</style>
+    <link id="all-fonts-link-font-merriweather" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&display=swap">
+    <style id="all-fonts-style-font-merriweather">.font-merriweather { font-family: 'Merriweather', serif !important; }</style>
+    <link id="all-fonts-link-font-bricolage" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-bricolage">.font-bricolage { font-family: 'Bricolage Grotesque', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-jakarta" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+    <style id="all-fonts-style-font-jakarta">.font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-manrope" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap">
+    <style id="all-fonts-style-font-manrope">.font-manrope { font-family: 'Manrope', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-space-grotesk" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-space-grotesk">.font-space-grotesk { font-family: 'Space Grotesk', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-work-sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800&display=swap">
+    <style id="all-fonts-style-font-work-sans">.font-work-sans { font-family: 'Work Sans', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-pt-serif" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap">
+    <style id="all-fonts-style-font-pt-serif">.font-pt-serif { font-family: 'PT Serif', serif !important; }</style>
+    <link id="all-fonts-link-font-geist-mono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-geist-mono">.font-geist-mono { font-family: 'Geist Mono', monospace !important; }</style>
+    <link id="all-fonts-link-font-space-mono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
+    <style id="all-fonts-style-font-space-mono">.font-space-mono { font-family: 'Space Mono', monospace !important; }</style>
+    <link id="all-fonts-link-font-quicksand" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-quicksand">.font-quicksand { font-family: 'Quicksand', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-nunito" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&display=swap">
+    <style id="all-fonts-style-font-nunito">.font-nunito { font-family: 'Nunito', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-newsreader" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..800&display=swap">
+    <style id="all-fonts-style-font-newsreader">.font-newsreader { font-family: 'Newsreader', serif !important; }</style>
+    <link id="all-fonts-link-font-google-sans-flex" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-google-sans-flex">.font-google-sans-flex { font-family: 'Google Sans Flex', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-oswald" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-oswald">.font-oswald { font-family: 'Oswald', sans-serif !important; }</style>
+    <link id="all-fonts-link-font-dm-sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap">
+    <style id="all-fonts-style-font-dm-sans">.font-dm-sans { font-family: 'DM Sans', sans-serif !important; }</style>
+  </head>
+  <body class="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-sky-500/30 overflow-x-hidden p-4 sm:p-8">
+    <div data-us-project="9B46Wj" class="fixed inset-0 w-full h-full -z-10 opacity-40"></div>
+    <div class="fixed inset-0 w-full h-full -z-20 pointer-events-none">
+      <img src="https://images.unsplash.com/photo-1639322537504-6427a16b0a28?q=80&w=2832&auto=format&fit=crop" alt="Background" class="w-full h-full object-cover opacity-20 mix-blend-screen">
+      <div class="absolute inset-0 bg-gradient-to-b from-[#050505]/80 via-transparent to-[#050505]"></div>
+    </div>
+
+    <div class="max-w-[1400px] mx-auto space-y-12">
+      <!-- HERO SECTION -->
+      <header class="grid grid-cols-1 lg:grid-cols-12 lg:gap-16 animate-reveal pt-8 gap-x-8 gap-y-8 items-center">
+        <!-- Left: Hero Chart Card -->
+        <div class="lg:col-span-5 w-full">
+          <div class="shadow-sky-900/10 overflow-hidden group hover:border-neutral-700 transition-colors duration-500 bg-[#0a0a0a] border-neutral-800 border rounded-3xl pt-6 pr-6 pb-6 pl-6 relative shadow-2xl">
+            <div class="absolute inset-0 pattern-grid pointer-events-none"></div>
+            <!-- Scanning effect line -->
+            <div class="scan-line pointer-events-none"></div>
+
+            <div class="relative z-10 flex justify-between items-start mb-8">
+              <div class="">
+                <div class="flex items-center gap-3 mb-1">
+                  <a href="index.html" class="flex shrink-0 bg-center cursor-pointer text-sky-500 bg-neutral-900 w-8 h-8 bg-cover border-neutral-800 border rounded-lg shadow-sm items-center justify-center hover:opacity-80 transition-opacity" style="background-image: url('https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/b4a49266-4138-454e-8d77-bb4bab8fe8f4_320w.jpg')" role="button"></a>
+                  <h3 class="text-sm font-medium text-neutral-300">
+                    Transaction Volume Analysis
+                  </h3>
+                </div>
+              </div>
+              <div class="flex gap-4 text-xs font-medium">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.6)]"></span>
+                  Verified
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-red-500/50"></span>
+                  High Risk
+                </div>
+              </div>
+            </div>
+
+            <!-- CSS Chart -->
+            <div class="flex gap-2 h-48 border-neutral-800/50 border-b pr-2 pb-4 pl-2 gap-x-2 gap-y-2 items-end justify-between">
+              <!-- Bars generated with loop logic visually -->
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-12 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-8 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-red-500 to-red-400 rounded-sm h-16 shadow-[0_0_10px_rgba(239,68,68,0.3)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-red-500/20 to-transparent rounded-sm h-10 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-24 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-12 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-14 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-6 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-28 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-14 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-20 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-8 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-red-500 to-red-400 rounded-sm h-32 shadow-[0_0_10px_rgba(239,68,68,0.3)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-red-500/20 to-transparent rounded-sm h-16 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-24 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-10 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-10 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-4 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-sky-500 to-sky-300 rounded-sm h-28 shadow-[0_0_10px_rgba(14,165,233,0.2)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-sky-500/20 to-transparent rounded-sm h-14 bar-reflection"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1 group/bar w-full">
+                <div class="w-2 sm:w-3 bg-gradient-to-t from-red-500 to-red-400 rounded-sm h-20 shadow-[0_0_10px_rgba(239,68,68,0.3)] group-hover/bar:scale-y-110 transition-transform origin-bottom"></div>
+                <div class="w-2 sm:w-3 bg-gradient-to-b from-red-500/20 to-transparent rounded-sm h-8 bar-reflection"></div>
+              </div>
+            </div>
+            <div class="flex justify-between text-[10px] text-neutral-500 mt-3 font-medium uppercase tracking-wider px-2 font-mono">
+              <span>Jan</span>
+              <span>Feb</span>
+              <span>Mar</span>
+              <span>Apr</span>
+              <span>May</span>
+              <span>Jun</span>
+              <span>Jul</span>
+              <span>Aug</span>
+              <span>Sep</span>
+              <span>Oct</span>
+              <span>Nov</span>
+              <span class="">Dec</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Text Content -->
+        <div class="lg:col-span-7 flex flex-col justify-center animate-reveal delay-100">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.1] mb-8">
+            Blockchain Intelligence &amp; Forensics â€”
+            <span class="text-neutral-500">
+              Trace, Analyze, Resolve.
+            </span>
+          </h1>
+
+          <div class="grid grid-cols-3 gap-6 sm:gap-12 pt-4 border-t border-neutral-800">
+            <div class="">
+              <div class="text-sm font-medium text-neutral-400 mb-1">
+                Entities Graph
+              </div>
+              <div class="flex items-center gap-2 text-2xl font-semibold text-sky-400">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:users-group-rounded-linear" class="iconify iconify--solar">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="9" cy="6" r="4"></circle>
+                    <path stroke-linecap="round" d="M15 9a3 3 0 1 0 0-6"></path>
+                    <ellipse cx="9" cy="17" rx="7" ry="4"></ellipse>
+                    <path stroke-linecap="round" d="M18 14c1.754.385 3 1.359 3 2.5c0 1.03-1.014 1.923-2.5 2.37"></path>
+                  </g>
+                </svg>
+                42k+
+              </div>
+            </div>
+            <div class="">
+              <div class="text-sm font-medium text-neutral-400 mb-1">
+                Active Cases
+              </div>
+              <div class="flex items-center gap-2 text-2xl font-semibold text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:folder-security-linear" class="iconify text-neutral-500 iconify--solar">
+                  <g fill="none">
+                    <path stroke="currentColor" stroke-width="1.5" d="M2 6.95c0-.883 0-1.324.07-1.692A4 4 0 0 1 5.257 2.07C5.626 2 6.068 2 6.95 2c.386 0 .58 0 .766.017a4 4 0 0 1 2.18.904c.144.119.28.255.554.529L11 4c.816.816 1.224 1.224 1.712 1.495a4 4 0 0 0 .848.352C14.098 6 14.675 6 15.828 6h.374c2.632 0 3.949 0 4.804.77q.119.105.224.224c.77.855.77 2.172.77 4.804V14c0 3.771 0 5.657-1.172 6.828S17.771 22 14 22h-4c-3.771 0-5.657 0-6.828-1.172S2 17.771 2 14z"></path>
+                    <circle cx="12" cy="13" r="2" stroke="currentColor" stroke-width="1.5"></circle>
+                    <path fill="currentColor" d="M11.25 17.5a.75.75 0 0 0 1.5 0zm0-2.5v2.5h1.5V15z"></path>
+                  </g>
+                </svg>
+                189
+              </div>
+            </div>
+            <div class="">
+              <div class="text-sm font-medium text-neutral-400 mb-1">
+                Assets Recovered
+              </div>
+              <div class="flex items-center gap-2 text-2xl font-semibold text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:shield-check-linear" class="iconify text-neutral-500 iconify--solar">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 10.417c0-3.198 0-4.797.378-5.335c.377-.537 1.88-1.052 4.887-2.081l.573-.196C10.405 2.268 11.188 2 12 2s1.595.268 3.162.805l.573.196c3.007 1.029 4.51 1.544 4.887 2.081C21 5.62 21 7.22 21 10.417v1.574c0 5.638-4.239 8.375-6.899 9.536C13.38 21.842 13.02 22 12 22s-1.38-.158-2.101-.473C7.239 20.365 3 17.63 3 11.991z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9.5 12.4l1.429 1.6l3.571-4"></path>
+                  </g>
+                </svg>
+                $24M
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- DASHBOARD INTERFACE MOCKUP -->
+      <div class="bg-[#080808] rounded-[2.5rem] border border-neutral-800 overflow-hidden flex flex-col lg:flex-row h-auto lg:h-[800px] shadow-2xl relative animate-reveal delay-200">
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-64 border-r border-neutral-800 hidden lg:flex flex-col bg-[#0a0a0a]">
+          <!-- Top Section -->
+          <div class="p-6">
+            <button class="w-full bg-neutral-100 hover:bg-white text-black font-semibold py-2.5 rounded-lg text-xs transition-colors flex items-center justify-center gap-2 mb-8">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus">
+                <path d="M5 12h14"></path>
+                <path d="M12 5v14"></path>
+              </svg>
+              New Investigation
+            </button>
+
+            <div class="space-y-6">
+              <div>
+                <div class="text-[10px] uppercase font-semibold text-neutral-500 mb-3 px-3 tracking-wider">
+                  Platform
+                </div>
+                <nav class="space-y-0.5">
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-neutral-800/50 text-white text-sm font-medium border border-neutral-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid text-sky-500">
+                      <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                      <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                      <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                      <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+                    </svg>
+                    Dashboard
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 transition-colors text-sm font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radar">
+                      <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"></path>
+                      <path d="M4 6h.01"></path>
+                      <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"></path>
+                      <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"></path>
+                      <path d="M12 18h.01"></path>
+                      <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"></path>
+                      <circle cx="12" cy="12" r="2"></circle>
+                      <path d="m13.41 10.59 5.66-5.66"></path>
+                    </svg>
+                    Live Traces
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 transition-colors text-sm font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-network">
+                      <rect x="16" y="16" width="6" height="6" rx="1"></rect>
+                      <rect x="2" y="16" width="6" height="6" rx="1"></rect>
+                      <rect x="9" y="2" width="6" height="6" rx="1"></rect>
+                      <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+                      <path d="M12 12V8"></path>
+                    </svg>
+                    Entities Graph
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 transition-colors text-sm font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-search">
+                      <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                      <path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"></path>
+                      <path d="m9 18-1.5-1.5"></path>
+                      <circle cx="5" cy="14" r="3"></circle>
+                    </svg>
+                    Reports
+                  </a>
+                </nav>
+              </div>
+
+              <div>
+                <div class="text-[10px] uppercase font-semibold text-neutral-500 mb-3 px-3 tracking-wider">
+                  Management
+                </div>
+                <nav class="space-y-0.5">
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 transition-colors text-sm font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Team Members
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 transition-colors text-sm font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key">
+                      <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                      <path d="m21 2-9.6 9.6"></path>
+                      <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+                    </svg>
+                    API Keys
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 transition-colors text-sm font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scroll-text">
+                      <path d="M15 12h-5"></path>
+                      <path d="M15 8h-5"></path>
+                      <path d="M19 17V5a2 2 0 0 0-2-2H4"></path>
+                      <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"></path>
+                    </svg>
+                    Audit Logs
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Section -->
+          <div class="mt-auto p-4 border-t border-neutral-800">
+            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-lg text-neutral-400 hover:text-white transition-colors text-xs font-medium mb-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-help">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              Documentation
+            </a>
+            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-lg text-neutral-400 hover:text-white transition-colors text-xs font-medium">
+              <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+              System Operational
+            </a>
+          </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="flex-1 sm:p-8 overflow-y-auto custom-scrollbar bg-[#0a0a0a] pt-4 pr-4 pb-4 pl-4">
+          <!-- Top Header -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10 animate-reveal delay-300">
+            <!-- Tabs -->
+            <div class="flex items-center p-1.5 bg-neutral-950 rounded-full border border-neutral-800/50 overflow-x-auto max-w-full">
+              <button class="px-5 py-2 rounded-full bg-sky-500 text-neutral-950 text-xs font-semibold shadow-lg shadow-sky-900/20 whitespace-nowrap">
+                Dashboard
+              </button>
+              <button class="px-5 py-2 rounded-full text-neutral-400 hover:text-white text-xs font-medium transition-colors whitespace-nowrap">
+                Active Traces
+              </button>
+              <button class="px-5 py-2 rounded-full text-neutral-400 hover:text-white text-xs font-medium transition-colors whitespace-nowrap">
+                Entities
+              </button>
+              <button class="px-5 py-2 rounded-full text-neutral-400 hover:text-white text-xs font-medium transition-colors whitespace-nowrap">
+                Intelligence
+              </button>
+              <button class="px-5 py-2 rounded-full text-neutral-400 hover:text-white text-xs font-medium transition-colors whitespace-nowrap">
+                Logs
+              </button>
+            </div>
+
+            <!-- User Actions -->
+            <div class="flex items-center gap-3">
+              <button class="w-10 h-10 rounded-full border border-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-neutral-800 hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:settings-linear" class="iconify iconify--solar">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M13.765 2.152C13.398 2 12.932 2 12 2s-1.398 0-1.765.152a2 2 0 0 0-1.083 1.083c-.092.223-.129.484-.143.863a1.62 1.62 0 0 1-.79 1.353a1.62 1.62 0 0 1-1.567.008c-.336-.178-.579-.276-.82-.308a2 2 0 0 0-1.478.396C4.04 5.79 3.806 6.193 3.34 7s-.7 1.21-.751 1.605a2 2 0 0 0 .396 1.479c.148.192.355.353.676.555c.473.297.777.803.777 1.361s-.304 1.064-.777 1.36c-.321.203-.529.364-.676.556a2 2 0 0 0-.396 1.479c.052.394.285.798.75 1.605c.467.807.7 1.21 1.015 1.453a2 2 0 0 0 1.479.396c.24-.032.483-.13.819-.308a1.62 1.62 0 0 1 1.567.008c.483.28.77.795.79 1.353c.014.38.05.64.143.863a2 2 0 0 0 1.083 1.083C10.602 22 11.068 22 12 22s1.398 0 1.765-.152a2 2 0 0 0 1.083-1.083c.092-.223.129-.483.143-.863c.02-.558.307-1.074.79-1.353a1.62 1.62 0 0 1 1.567-.008c.336.178.579.276.819.308a2 2 0 0 0 1.479-.396c.315-.242.548-.646 1.014-1.453s.7-1.21.751-1.605a2 2 0 0 0-.396-1.479c-.148-.192-.355-.353-.676-.555A1.62 1.62 0 0 1 19.562 12c0-.558.304-1.064.777-1.36c.321-.203.529-.364.676-.556a2 2 0 0 0 .396-1.479c-.052-.394-.285-.798-.75-1.605c-.467-.807-.7-1.21-1.015-1.453a2 2 0 0 0-1.479-.396c-.24.032-.483.13-.82.308a1.62 1.62 0 0 1-1.566-.008a1.62 1.62 0 0 1-.79-1.353c-.014-.38-.05-.64-.143-.863a2 2 0 0 0-1.083-1.083Z"></path>
+                  </g>
+                </svg>
+              </button>
+              <button class="w-10 h-10 rounded-full border border-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-neutral-800 hover:text-white transition-colors relative">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:bell-linear" class="iconify iconify--solar">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M18.75 9.71v-.705C18.75 5.136 15.726 2 12 2S5.25 5.136 5.25 9.005v.705a4.4 4.4 0 0 1-.692 2.375L3.45 13.81c-1.011 1.575-.239 3.716 1.52 4.214a25.8 25.8 0 0 0 14.06 0c1.759-.498 2.531-2.639 1.52-4.213l-1.108-1.725a4.4 4.4 0 0 1-.693-2.375Z"></path>
+                    <path stroke-linecap="round" d="M7.5 19c.655 1.748 2.422 3 4.5 3s3.845-1.252 4.5-3"></path>
+                  </g>
+                </svg>
+                <span class="absolute top-0 right-0 w-4 h-4 bg-sky-500 rounded-full text-[10px] text-white flex items-center justify-center border-2 border-[#0f0f0f]">
+                  5
+                </span>
+              </button>
+              <button class="w-10 h-10 rounded-full overflow-hidden border border-neutral-800 p-0.5">
+                <div class="w-full h-full rounded-full bg-neutral-800 flex items-center justify-center text-xs font-bold text-sky-500">
+                  AG
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Page Title Area -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 animate-reveal delay-400">
+            <div class="">
+              <h2 class="text-2xl font-medium text-white mb-1">
+                Investigations Overview
+              </h2>
+              <div class="flex items-center gap-2 text-xs text-neutral-500 font-medium">
+                <span class="hover:text-neutral-300 cursor-pointer">
+                  Global Map
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:alt-arrow-right-linear" class="iconify iconify--solar">
+                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7"></path>
+                </svg>
+                <span class="text-neutral-300">
+                  Entity Clusters
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button class="px-4 py-2 rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300 text-xs font-medium flex items-center gap-2 hover:bg-neutral-800 transition-colors">
+                Filters
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:tuning-2-linear" class="iconify iconify--solar">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9.5 14a3 3 0 1 1 0 6a3 3 0 0 1 0-6Zm5-10a3 3 0 1 0 0 6a3 3 0 0 0 0-6Z"></path>
+                    <path stroke-linecap="round" d="M15 16.959h7m-13-10H2m0 10h2m18-10h-2"></path>
+                  </g>
+                </svg>
+              </button>
+              <button class="px-4 py-2 rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300 text-xs font-medium flex items-center gap-2 hover:bg-neutral-800 transition-colors">
+                Export
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:file-text-linear" class="iconify iconify--solar">
+                  <g fill="none">
+                    <path fill="currentColor" d="m15.393 4.054l-.502.557zm3.959 3.563l-.502.557zm2.302 2.537l-.685.305zM3.172 20.828l.53-.53zm17.656 0l-.53-.53zM14 21.25h-4v1.5h4zM2.75 14v-4h-1.5v4zm18.5-.437V14h1.5v-.437zM14.891 4.61l3.959 3.563l1.003-1.115l-3.958-3.563zm7.859 8.952c0-1.689.015-2.758-.41-3.714l-1.371.61c.266.598.281 1.283.281 3.104zm-3.9-5.389c1.353 1.218 1.853 1.688 2.119 2.285l1.37-.61c-.426-.957-1.23-1.66-2.486-2.79zM10.03 2.75c1.582 0 2.179.012 2.71.216l.538-1.4c-.852-.328-1.78-.316-3.248-.316zm5.865.746c-1.086-.977-1.765-1.604-2.617-1.93l-.537 1.4c.532.204.98.592 2.15 1.645zM10 21.25c-1.907 0-3.261-.002-4.29-.14c-1.005-.135-1.585-.389-2.008-.812l-1.06 1.06c.748.75 1.697 1.081 2.869 1.239c1.15.155 2.625.153 4.489.153zM1.25 14c0 1.864-.002 3.338.153 4.489c.158 1.172.49 2.121 1.238 2.87l1.06-1.06c-.422-.424-.676-1.004-.811-2.01c-.138-1.027-.14-2.382-.14-4.289zM14 22.75c1.864 0 3.338.002 4.489-.153c1.172-.158 2.121-.49 2.87-1.238l-1.06-1.06c-.424.422-1.004.676-2.01.811c-1.027.138-2.382.14-4.289.14zM21.25 14c0 1.907-.002 3.262-.14 4.29c-.135 1.005-.389 1.585-.812 2.008l1.06 1.06c.75-.748 1.081-1.697 1.239-2.869c.155-1.15.153-2.625.153-4.489zm-18.5-4c0-1.907.002-3.261.14-4.29c.135-1.005.389-1.585.812-2.008l-1.06-1.06c-.75.748-1.081 1.697-1.239 2.869C1.248 6.661 1.25 8.136 1.25 10zm7.28-8.75c-1.875 0-3.356-.002-4.511.153c-1.177.158-2.129.49-2.878 1.238l1.06 1.06c.424-.422 1.005-.676 2.017-.811c1.033-.138 2.395-.14 4.312-.14z"></path>
+                    <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M6 14.5h8M6 18h5.5"></path>
+                    <path stroke="currentColor" stroke-width="1.5" d="M13 2.5V5c0 2.357 0 3.536.732 4.268S15.643 10 18 10h4"></path>
+                  </g>
+                </svg>
+              </button>
+              <button class="px-4 py-2 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-400 text-xs font-medium flex items-center gap-2 hover:bg-sky-500/20 transition-colors">
+                New Trace
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:add-circle-linear" class="iconify iconify--solar">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3"></path>
+                  </g>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <!-- BENTO GRID -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 animate-reveal delay-500">
+            <!-- 1. Risk Cluster Analysis -->
+            <div class="lg:col-span-5 bg-[#050505] border border-neutral-800 rounded-3xl p-6 relative group overflow-hidden">
+              <div class="flex justify-between items-start mb-6">
+                <h3 class="text-lg font-medium">
+                  Risk Distribution
+                </h3>
+                <div class="flex gap-2">
+                  <button class="px-3 py-1 rounded-full border border-neutral-800 text-[10px] font-medium flex items-center gap-1 hover:bg-neutral-800">
+                    Last 24h
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:alt-arrow-down-linear" class="iconify iconify--solar">
+                      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19 9l-7 6l-7-6"></path>
+                    </svg>
+                  </button>
+                  <button class="w-7 h-7 rounded-full border border-neutral-800 flex items-center justify-center hover:bg-neutral-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:menu-dots-linear" class="iconify iconify--solar">
+                      <g fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="5" cy="12" r="2"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <circle cx="19" cy="12" r="2"></circle>
+                      </g>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-end gap-4 mb-6">
+                <div class="">
+                  <div class="text-4xl font-semibold tracking-tight text-white">
+                    12.8%
+                  </div>
+                  <div class="text-[10px] text-neutral-500 font-medium mt-1">
+                    High Risk Flagged
+                  </div>
+                </div>
+                <!-- Legend -->
+                <div class="flex gap-4 mb-1">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-1.5 text-[10px] text-neutral-400">
+                      <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                      Sanctioned
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-neutral-400">
+                      <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                      Mixer
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-1.5 text-[10px] text-neutral-400">
+                      <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                      Exchange
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-neutral-400">
+                      <span class="w-2 h-2 rounded-full bg-neutral-700"></span>
+                      Unknown
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cluster Visualization -->
+              <div class="space-y-3">
+                <div class="flex items-center gap-4">
+                  <span class="text-[10px] font-medium w-12 text-neutral-500">
+                    Layer 1
+                  </span>
+                  <div class="flex gap-1.5 flex-1">
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-red-500/20 border border-red-500/50 flex items-center justify-center text-red-500">
+                      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:danger-triangle-bold" class="iconify iconify--solar">
+                        <path fill="currentColor" fill-rule="evenodd" d="M5.312 10.762C8.23 5.587 9.689 3 12 3s3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022zM12 7.25a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75M12 17a1 1 0 1 0 0-2a1 1 0 0 0 0 2" clip-rule="evenodd"></path>
+                      </svg>
+                    </div>
+                    <div class="w-8 h-8 rounded-md bg-sky-500/20 border border-sky-500/50"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="text-[10px] font-medium w-12 text-neutral-500">
+                    Layer 2
+                  </span>
+                  <div class="flex gap-1.5 flex-1">
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-orange-500/20 border border-orange-500/50"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-sky-500/20 border border-sky-500/50"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="text-[10px] font-medium w-12 text-neutral-500">
+                    Layer 3
+                  </span>
+                  <div class="flex gap-1.5 flex-1">
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-red-500/20 border border-red-500/50 flex items-center justify-center text-red-500">
+                      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:danger-triangle-bold" class="iconify iconify--solar">
+                        <path fill="currentColor" fill-rule="evenodd" d="M5.312 10.762C8.23 5.587 9.689 3 12 3s3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022zM12 7.25a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75M12 17a1 1 0 1 0 0-2a1 1 0 0 0 0 2" clip-rule="evenodd"></path>
+                      </svg>
+                    </div>
+                    <div class="w-8 h-8 rounded-md bg-red-500/20 border border-red-500/50 flex items-center justify-center text-red-500">
+                      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:danger-triangle-bold" class="iconify iconify--solar w-[16px] h-[16px]" stroke-width="2" style="width: 16px; height: 16px; color: rgb(239, 68, 68);">
+                        <path fill="currentColor" fill-rule="evenodd" d="M5.312 10.762C8.23 5.587 9.689 3 12 3s3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022zM12 7.25a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75M12 17a1 1 0 1 0 0-2a1 1 0 0 0 0 2" clip-rule="evenodd" class=""></path>
+                      </svg>
+                    </div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-neutral-800 border border-neutral-700"></div>
+                    <div class="w-8 h-8 rounded-md bg-sky-500/20 border border-sky-500/50"></div>
+                  </div>
+                </div>
+                <div class="flex justify-between pl-16 pr-1 pt-1 text-[9px] text-neutral-600 font-mono uppercase">
+                  <span>Hops</span>
+                  <span>1</span>
+                  <span>2</span>
+                  <span>3</span>
+                  <span>4</span>
+                  <span>5</span>
+                  <span>+</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. AI Intelligence Suite (Wide) -->
+            <div class="lg:col-span-7 bg-[#050505] border border-neutral-800 rounded-3xl p-8 relative overflow-hidden flex flex-col justify-between min-h-[260px]">
+              <!-- Background Wireframe Effect -->
+              <div class="absolute inset-0 opacity-20 pointer-events-none">
+                <svg width="100%" height="100%" viewBox="0 0 400 200" preserveAspectRatio="none">
+                  <path d="M0 50 L 50 100 L 100 50 L 150 120" fill="none" stroke="white" stroke-width="0.5"></path>
+                  <circle cx="50" cy="100" r="2" fill="white"></circle>
+                  <circle cx="100" cy="50" r="2" fill="white"></circle>
+                  <path d="M0 150 L 80 120 L 160 160" fill="none" stroke="#0ea5e9" stroke-width="1"></path>
+                  <circle cx="80" cy="120" r="2" fill="#0ea5e9"></circle>
+                  <!-- Grid Lines -->
+                  <line x1="0" y1="20" x2="400" y2="20" stroke="white" stroke-width="0.2" opacity="0.3"></line>
+                  <line x1="0" y1="180" x2="400" y2="180" stroke="white" stroke-width="0.2" opacity="0.3"></line>
+                </svg>
+                <!-- Noise Texture -->
+                <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10" style="background-image: url('https://grainy-gradients.vercel.app/noise.svg');"></div>
+              </div>
+
+              <div class="relative z-10 max-w-sm">
+                <h3 class="text-2xl font-medium text-white mb-2 leading-tight">
+                  AI-Powered Entity Resolution
+                </h3>
+                <p class="text-sm text-neutral-400 mt-2">
+                  Identify wallet owners with 98.5% accuracy using our new
+                  heuristic models.
+                </p>
+              </div>
+
+              <div class="relative z-10 flex items-end justify-between mt-6">
+                <div class="flex items-center gap-2 bg-sky-900/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-sky-500/20">
+                  <span class="text-xs font-semibold text-sky-400">
+                    V2.4 Model Online
+                  </span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                </div>
+
+                <button class="bg-sky-500 hover:bg-sky-400 text-black px-6 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-all hover:pr-8 group shadow-lg shadow-sky-900/30">
+                  Run Diagnostics
+                  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:arrow-right-up-linear" class="iconify group-hover:translate-x-1 transition-transform iconify--solar">
+                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6m0 0H9m9 0v9"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Flagged Transactions Card -->
+            <div class="lg:col-span-4 bg-[#000000] border border-neutral-800 rounded-3xl p-6 flex flex-col justify-between group hover:border-red-900/50 transition-colors">
+              <div class="flex items-start gap-3 mb-6">
+                <div class="w-10 h-10 rounded-full border border-neutral-800 flex items-center justify-center text-red-500 bg-red-500/5">
+                  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:shield-warning-bold" class="iconify iconify--solar">
+                    <path fill="currentColor" fill-rule="evenodd" d="M3 10.417c0-3.198 0-4.797.378-5.335c.377-.537 1.88-1.052 4.887-2.081l.573-.196C10.405 2.268 11.188 2 12 2s1.595.268 3.162.805l.573.196c3.007 1.029 4.51 1.544 4.887 2.081C21 5.62 21 7.22 21 10.417v1.574c0 5.638-4.239 8.375-6.899 9.536C13.38 21.842 13.02 22 12 22s-1.38-.158-2.101-.473C7.239 20.365 3 17.63 3 11.991zm9-3.167a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75M12 16a1 1 0 1 0 0-2a1 1 0 0 0 0 2" clip-rule="evenodd"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-xs text-neutral-400">
+                    System Alert
+                  </div>
+                  <div class="text-sm font-medium text-red-400">
+                    Flagged Transactions
+                  </div>
+                </div>
+              </div>
+              <div class="">
+                <div class="text-3xl font-semibold tracking-tight text-white mb-1">
+                  2,304
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold text-red-500">
+                    +12%
+                  </span>
+                  <span class="text-[10px] text-neutral-500">
+                    From Darknet Markets
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Report Card -->
+            <div class="lg:col-span-8 bg-[#050505] border border-neutral-800 rounded-3xl p-6 relative overflow-hidden group">
+              <!-- Abstract Data Art -->
+              <img src="https://images.unsplash.com/photo-1627637819794-fba32f82be16?w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay grayscale transition-transform duration-700 group-hover:scale-105" alt="Abstract" style="">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/90 to-transparent"></div>
+
+              <div class="relative z-10 flex flex-col justify-between h-full min-h-[140px]">
+                <div class="flex justify-between items-start">
+                  <div class="flex gap-2">
+                    <button class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-neutral-800 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:document-text-linear" class="iconify iconify--solar">
+                        <g fill="none" stroke="currentColor" stroke-width="1.5">
+                          <path d="M3 10c0-3.771 0-5.657 1.172-6.828S7.229 2 11 2h2c3.771 0 5.657 0 6.828 1.172S21 6.229 21 10v4c0 3.771 0 5.657-1.172 6.828S16.771 22 13 22h-4c-3.771 0-5.657 0-6.828-1.172S3 17.771 3 14z"></path>
+                          <path stroke-linecap="round" d="M8 12h8M8 8h8m-8 8h5"></path>
+                        </g>
+                      </svg>
+                    </button>
+                    <button class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-neutral-800 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:printer-linear" class="iconify iconify--solar">
+                        <g fill="none">
+                          <path stroke="currentColor" stroke-width="1.5" d="M6 17.983c-1.553-.047-2.48-.22-3.121-.862C2 16.243 2 14.828 2 12s0-4.243.879-5.121C3.757 6 5.172 6 8 6h8c2.828 0 4.243 0 5.121.879C22 7.757 22 9.172 22 12s0 4.243-.879 5.121c-.641.642-1.567.815-3.121.862"></path>
+                          <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M9 10H6m13 4H5"></path>
+                          <path fill="currentColor" d="m17.121 2.879l-.53.53zm-10.242 0l.53.53zm0 18.242l.53-.53zM18.75 14a.75.75 0 0 0-1.5 0zm-12 0a.75.75 0 0 0-1.5 0zm10.5 2c0 1.435-.002 2.436-.103 3.192c-.099.734-.28 1.122-.556 1.399l1.06 1.06c.603-.601.861-1.36.983-2.26c.118-.878.116-1.998.116-3.391zM12 22.75c1.393 0 2.513.002 3.392-.116c.9-.122 1.658-.38 2.26-.982L16.59 20.59c-.277.277-.665.457-1.4.556c-.755.101-1.756.103-3.191.103zm0-20c1.435 0 2.437.002 3.192.103c.734.099 1.122.28 1.399.556l1.06-1.06c-.601-.603-1.36-.861-2.26-.982c-.878-.119-1.998-.117-3.391-.117zm0-1.5c-1.393 0-2.513-.002-3.392.117c-.9.12-1.658.38-2.26.981L7.41 3.41c.277-.277.665-.457 1.4-.556c.754-.101 1.756-.103 3.191-.103zM5.25 16c0 1.393-.002 2.513.117 3.392c.12.9.38 1.658.981 2.26L7.41 20.59c-.277-.277-.457-.665-.556-1.4c-.101-.755-.103-1.756-.103-3.191zM12 21.25c-1.435 0-2.437-.002-3.192-.103c-.734-.099-1.122-.28-1.399-.556l-1.06 1.06c.601.603 1.36.861 2.26.983c.878.118 1.998.116 3.391.116zm6.732-15.273c-.046-1.542-.208-2.757-1.08-3.629L16.59 3.41c.41.41.595 1.049.642 2.614zm-11.965.046c.047-1.565.231-2.203.642-2.614l-1.06-1.06c-.873.871-1.035 2.086-1.081 3.628zM18.75 16v-2h-1.5v2zm-12 0v-2h-1.5v2z"></path>
+                          <circle cx="17" cy="10" r="1" fill="currentColor"></circle>
+                          <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M15 16.5H9m4 2.5H9"></path>
+                        </g>
+                      </svg>
+                    </button>
+                  </div>
+                  <button class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-white hover:text-black transition-colors">
+                    <span class="iconify" data-icon="solar:close-linear" width="16"></span>
+                  </button>
+                </div>
+
+                <div class="pl-2">
+                  <h3 class="text-lg font-medium text-white mb-1">
+                    Case #4921-X Summary
+                  </h3>
+                  <p class="text-xs text-neutral-400 max-w-sm">
+                    Detailed forensic breakdown of the PolyNetwork exploit
+                    tracing vectors. Ready for export.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Headers -->
+            <div class="lg:col-span-5 flex justify-between items-center mt-4 border-t border-neutral-800 pt-6">
+              <h3 class="text-sm font-medium">
+                Trace History
+              </h3>
+            </div>
+
+            <div class="lg:col-span-7 flex justify-between items-center mt-4 border-t border-neutral-800 pt-6">
+              <div class="flex items-center gap-4">
+                <button class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-neutral-800 text-xs font-medium hover:bg-neutral-800">
+                  Sort by Severity
+                  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:alt-arrow-down-linear" class="iconify iconify--solar">
+                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19 9l-7 6l-7-6"></path>
+                  </svg>
+                </button>
+                <button class="w-8 h-8 rounded-full border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:menu-dots-linear" class="iconify iconify--solar">
+                    <g fill="none" stroke="currentColor" stroke-width="1.5">
+                      <circle cx="5" cy="12" r="2"></circle>
+                      <circle cx="12" cy="12" r="2"></circle>
+                      <circle cx="19" cy="12" r="2"></circle>
+                    </g>
+                  </svg>
+                </button>
+              </div>
+              <div class="flex items-center gap-3">
+                <h3 class="text-sm font-medium">
+                  Recent Attributions
+                </h3>
+                <button class="w-8 h-8 rounded-full bg-sky-500 text-black flex items-center justify-center hover:bg-sky-400 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="solar:arrow-right-up-linear" class="iconify iconify--solar">
+                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6m0 0H9m9 0v9"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <!-- LOGOS MARQUEE -->
+      <div class="animate-reveal delay-600 border-neutral-800 border-t pt-12 pb-12">
+        <div class="flex justify-center mb-6">
+          <span class="text-[10px] uppercase tracking-widest text-neutral-600 font-semibold">
+            Supported Chains &amp; Protocols
+          </span>
+        </div>
+        <div class="marquee-container relative">
+          <div class="marquee-content gap-16 px-8">
+            <!-- Set 1 -->
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 256 256" data-icon="logos:bitcoin" class="iconify text-neutral-700 w-24 h-8 iconify--logos">
+              <defs>
+                <linearGradient id="IconifyId19b4c2b669fa77e760" x1="49.973%" x2="49.973%" y1="-.024%" y2="99.99%">
+                  <stop offset="0%" stop-color="#F9AA4B"></stop>
+                  <stop offset="100%" stop-color="#F7931A"></stop>
+                </linearGradient>
+              </defs>
+              <path fill="url(#IconifyId19b4c2b669fa77e760)" d="M252.171 158.954c-17.102 68.608-86.613 110.314-155.123 93.211c-68.61-17.102-110.316-86.61-93.213-155.119C20.937 28.438 90.347-13.268 158.957 3.835c68.51 17.002 110.317 86.51 93.214 155.119"></path>
+              <path fill="#FFF" d="M188.945 112.05c2.5-17-10.4-26.2-28.2-32.3l5.8-23.1l-14-3.5l-5.6 22.5c-3.7-.9-7.5-1.8-11.3-2.6l5.6-22.6l-14-3.5l-5.7 23q-4.65-1.05-9-2.1v-.1l-19.4-4.8l-3.7 15s10.4 2.4 10.2 2.5c5.7 1.4 6.7 5.2 6.5 8.2l-6.6 26.3c.4.1.9.2 1.5.5c-.5-.1-1-.2-1.5-.4l-9.2 36.8c-.7 1.7-2.5 4.3-6.4 3.3c.1.2-10.2-2.5-10.2-2.5l-7 16.1l18.3 4.6c3.4.9 6.7 1.7 10 2.6l-5.8 23.3l14 3.5l5.8-23.1c3.8 1 7.6 2 11.2 2.9l-5.7 23l14 3.5l5.8-23.3c24 4.5 42 2.7 49.5-19c6.1-17.4-.3-27.5-12.9-34.1c9.3-2.1 16.2-8.2 18-20.6m-32.1 45c-4.3 17.4-33.7 8-43.2 5.6l7.7-30.9c9.5 2.4 40.1 7.1 35.5 25.3m4.4-45.3c-4 15.9-28.4 7.8-36.3 5.8l7-28c7.9 2 33.4 5.7 29.3 22.2"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="0.62em" height="1em" viewBox="0 0 256 417" data-icon="logos:ethereum" style="filter: grayscale(100%) brightness(30%); opacity: 0.8;" class="iconify text-neutral-700 w-24 h-8 iconify--logos">
+              <path fill="#343434" d="m127.961 0l-2.795 9.5v275.668l2.795 2.79l127.962-75.638z"></path>
+              <path fill="#8C8C8C" d="M127.962 0L0 212.32l127.962 75.639V154.158z"></path>
+              <path fill="#3C3C3B" d="m127.961 312.187l-1.575 1.92v98.199l1.575 4.601l128.038-180.32z"></path>
+              <path fill="#8C8C8C" d="M127.962 416.905v-104.72L0 236.585z"></path>
+              <path fill="#141414" d="m127.961 287.958l127.96-75.637l-127.96-58.162z"></path>
+              <path fill="#393939" d="m.001 212.321l127.96 75.637V154.159z"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:binance" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="m16.624 13.92l2.718 2.716l-7.353 7.353l-7.353-7.352l2.717-2.717l4.636 4.66zm4.637-4.636L24 12l-2.715 2.716L18.568 12zm-9.272 0l2.716 2.692l-2.717 2.717L9.272 12zm-9.273 0L5.41 12l-2.692 2.692L0 12zM11.99.012l7.35 7.328l-2.717 2.715L11.99 5.42l-4.636 4.66l-2.717-2.716z"></path>
+            </svg>
+            <span class="iconify text-neutral-700 w-24 h-8" data-icon="logos:tether" style="filter: grayscale(100%) brightness(30%); opacity: 0.8;"></span>
+            <span class="iconify text-neutral-700 w-24 h-8" data-icon="logos:solana" style="filter: grayscale(100%) brightness(30%); opacity: 0.8;"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:polygon" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="m17.82 16.342l5.692-3.287A.98.98 0 0 0 24 12.21V5.635a.98.98 0 0 0-.488-.846l-5.693-3.286a.98.98 0 0 0-.977 0L11.15 4.789a.98.98 0 0 0-.489.846v11.747L6.67 19.686l-3.992-2.304v-4.61l3.992-2.304l2.633 1.52V8.896L7.158 7.658a.98.98 0 0 0-.977 0L.488 10.945a.98.98 0 0 0-.488.846v6.573a.98.98 0 0 0 .488.847l5.693 3.286a.98.98 0 0 0 .977 0l5.692-3.286a.98.98 0 0 0 .489-.846V6.618l.072-.041l3.92-2.263l3.99 2.305v4.609l-3.99 2.304l-2.63-1.517v3.092l2.14 1.236a.98.98 0 0 0 .978 0z"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:chainlink" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="M12 0L9.798 1.266l-6 3.468L1.596 6v12l2.202 1.266l6.055 3.468L12.055 24l2.202-1.266l5.945-3.468L22.404 18V6l-2.202-1.266l-6-3.468zM6 15.468V8.532l6-3.468l6 3.468v6.936l-6 3.468z"></path>
+            </svg>
+            <span class="iconify text-neutral-700 w-24 h-8" data-icon="simple-icons:tron" style="color: #404040;"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:monero" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="M12 0C5.365 0 0 5.373 0 12.015c0 1.335.228 2.607.618 3.81h3.577V5.729L12 13.545l7.805-7.815v10.095h3.577c.389-1.203.618-2.475.618-3.81C24 5.375 18.635 0 12 0m-1.788 15.307l-3.417-3.421v6.351H1.758C3.87 21.689 7.678 24 12 24s8.162-2.311 10.245-5.764h-5.04v-6.351l-3.386 3.421l-1.788 1.79l-1.814-1.79z"></path>
+            </svg>
+
+            <!-- Set 2 (Duplicate for loop) -->
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 256 256" data-icon="logos:bitcoin" class="iconify text-neutral-700 w-24 h-8 iconify--logos">
+              <defs>
+                <linearGradient id="IconifyId19b4c2b669fa77e761" x1="49.973%" x2="49.973%" y1="-.024%" y2="99.99%">
+                  <stop offset="0%" stop-color="#F9AA4B"></stop>
+                  <stop offset="100%" stop-color="#F7931A"></stop>
+                </linearGradient>
+              </defs>
+              <path fill="url(#IconifyId19b4c2b669fa77e761)" d="M252.171 158.954c-17.102 68.608-86.613 110.314-155.123 93.211c-68.61-17.102-110.316-86.61-93.213-155.119C20.937 28.438 90.347-13.268 158.957 3.835c68.51 17.002 110.317 86.51 93.214 155.119"></path>
+              <path fill="#FFF" d="M188.945 112.05c2.5-17-10.4-26.2-28.2-32.3l5.8-23.1l-14-3.5l-5.6 22.5c-3.7-.9-7.5-1.8-11.3-2.6l5.6-22.6l-14-3.5l-5.7 23q-4.65-1.05-9-2.1v-.1l-19.4-4.8l-3.7 15s10.4 2.4 10.2 2.5c5.7 1.4 6.7 5.2 6.5 8.2l-6.6 26.3c.4.1.9.2 1.5.5c-.5-.1-1-.2-1.5-.4l-9.2 36.8c-.7 1.7-2.5 4.3-6.4 3.3c.1.2-10.2-2.5-10.2-2.5l-7 16.1l18.3 4.6c3.4.9 6.7 1.7 10 2.6l-5.8 23.3l14 3.5l5.8-23.1c3.8 1 7.6 2 11.2 2.9l-5.7 23l14 3.5l5.8-23.3c24 4.5 42 2.7 49.5-19c6.1-17.4-.3-27.5-12.9-34.1c9.3-2.1 16.2-8.2 18-20.6m-32.1 45c-4.3 17.4-33.7 8-43.2 5.6l7.7-30.9c9.5 2.4 40.1 7.1 35.5 25.3m4.4-45.3c-4 15.9-28.4 7.8-36.3 5.8l7-28c7.9 2 33.4 5.7 29.3 22.2"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="0.62em" height="1em" viewBox="0 0 256 417" data-icon="logos:ethereum" style="filter: grayscale(100%) brightness(30%); opacity: 0.8;" class="iconify text-neutral-700 w-24 h-8 iconify--logos">
+              <path fill="#343434" d="m127.961 0l-2.795 9.5v275.668l2.795 2.79l127.962-75.638z"></path>
+              <path fill="#8C8C8C" d="M127.962 0L0 212.32l127.962 75.639V154.158z"></path>
+              <path fill="#3C3C3B" d="m127.961 312.187l-1.575 1.92v98.199l1.575 4.601l128.038-180.32z"></path>
+              <path fill="#8C8C8C" d="M127.962 416.905v-104.72L0 236.585z"></path>
+              <path fill="#141414" d="m127.961 287.958l127.96-75.637l-127.96-58.162z"></path>
+              <path fill="#393939" d="m.001 212.321l127.96 75.637V154.159z"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:binance" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="m16.624 13.92l2.718 2.716l-7.353 7.353l-7.353-7.352l2.717-2.717l4.636 4.66zm4.637-4.636L24 12l-2.715 2.716L18.568 12zm-9.272 0l2.716 2.692l-2.717 2.717L9.272 12zm-9.273 0L5.41 12l-2.692 2.692L0 12zM11.99.012l7.35 7.328l-2.717 2.715L11.99 5.42l-4.636 4.66l-2.717-2.716z"></path>
+            </svg>
+            <span class="iconify text-neutral-700 w-24 h-8" data-icon="logos:tether" style="filter: grayscale(100%) brightness(30%); opacity: 0.8;"></span>
+            <span class="iconify text-neutral-700 w-24 h-8" data-icon="logos:solana" style="filter: grayscale(100%) brightness(30%); opacity: 0.8;"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:polygon" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="m17.82 16.342l5.692-3.287A.98.98 0 0 0 24 12.21V5.635a.98.98 0 0 0-.488-.846l-5.693-3.286a.98.98 0 0 0-.977 0L11.15 4.789a.98.98 0 0 0-.489.846v11.747L6.67 19.686l-3.992-2.304v-4.61l3.992-2.304l2.633 1.52V8.896L7.158 7.658a.98.98 0 0 0-.977 0L.488 10.945a.98.98 0 0 0-.488.846v6.573a.98.98 0 0 0 .488.847l5.693 3.286a.98.98 0 0 0 .977 0l5.692-3.286a.98.98 0 0 0 .489-.846V6.618l.072-.041l3.92-2.263l3.99 2.305v4.609l-3.99 2.304l-2.63-1.517v3.092l2.14 1.236a.98.98 0 0 0 .978 0z"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:chainlink" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="M12 0L9.798 1.266l-6 3.468L1.596 6v12l2.202 1.266l6.055 3.468L12.055 24l2.202-1.266l5.945-3.468L22.404 18V6l-2.202-1.266l-6-3.468zM6 15.468V8.532l6-3.468l6 3.468v6.936l-6 3.468z"></path>
+            </svg>
+            <span class="iconify text-neutral-700 w-24 h-8" data-icon="simple-icons:tron" style="color: #404040;"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" viewBox="0 0 24 24" data-icon="simple-icons:monero" style="color: #404040;" class="iconify text-neutral-700 w-24 h-8 iconify--simple-icons">
+              <path fill="currentColor" d="M12 0C5.365 0 0 5.373 0 12.015c0 1.335.228 2.607.618 3.81h3.577V5.729L12 13.545l7.805-7.815v10.095h3.577c.389-1.203.618-2.475.618-3.81C24 5.375 18.635 0 12 0m-1.788 15.307l-3.417-3.421v6.351H1.758C3.87 21.689 7.678 24 12 24s8.162-2.311 10.245-5.764h-5.04v-6.351l-3.386 3.421l-1.788 1.79l-1.814-1.79z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+</body></html>
